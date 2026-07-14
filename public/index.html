@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoodBite - Mood-Based Recipe Recommendations</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Dynamic Background Overlays -->
+  <div class="app-bg"></div>
+  <div class="app-bg-overlay"></div>
+
+  <!-- Header / Navigation -->
+  <header>
+    <div class="nav-container">
+      <div class="logo" id="nav-logo">
+        <span class="logo-icon">🍽️</span>
+        <span class="logo-text">Mood<span class="highlight">Bite</span></span>
+      </div>
+      <nav>
+        <div id="user-profile-menu" class="hidden">
+          <span class="user-greeting">Welcome, <span id="user-display-name">Guest</span>!</span>
+          <button id="logout-btn" class="btn btn-secondary btn-sm">
+            <span>Logout</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- SECTION 1: AUTHENTICATION (Login / Registration) -->
+    <section id="auth-section" class="view-section active">
+      <div class="auth-card glass-panel">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+          <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <div id="auth-notification" class="notification hidden"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="name@domain.com">
+            <span class="error-msg" id="login-email-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••">
+            <span class="error-msg" id="login-password-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-firstname">First Name</label>
+              <input type="text" id="reg-firstname" required placeholder="John">
+              <span class="error-msg" id="reg-firstname-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="reg-lastname">Last Name</label>
+              <input type="text" id="reg-lastname" required placeholder="Doe">
+              <span class="error-msg" id="reg-lastname-error"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" required placeholder="john.doe@example.com">
+            <span class="error-msg" id="reg-email-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Phone Number</label>
+            <input type="tel" id="reg-phone" required placeholder="+1 (555) 019-2834">
+            <span class="error-msg" id="reg-phone-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" required placeholder="Min. 8 chars, 1 letter, 1 number">
+            <span class="error-msg" id="reg-password-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            <span>Create Account</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MOOD SELECTION -->
+    <section id="mood-section" class="view-section hidden">
+      <div class="section-header">
+        <h1>How is your spirit today?</h1>
+        <p>Select your current mood, and let us serve the perfect recipe matches.</p>
+      </div>
+      
+      <div class="mood-grid">
+        <div class="mood-card glass-panel happy" onclick="selectMood('Happy')">
+          <div class="mood-glow"></div>
+          <div class="mood-emoji">😊</div>
+          <h2>Happy</h2>
+          <p>Bright, vibrant culinary experiences to match your joy.</p>
+        </div>
+
+        <div class="mood-card glass-panel sad" onclick="selectMood('Sad')">
+          <div class="mood-glow"></div>
+          <div class="mood-emoji">😢</div>
+          <h2>Sad</h2>
+          <p>Warm, comforting hugs in a bowl to soothe your soul.</p>
+        </div>
+
+        <div class="mood-card glass-panel lazy" onclick="selectMood('Lazy')">
+          <div class="mood-glow"></div>
+          <div class="mood-emoji">😴</div>
+          <h2>Lazy</h2>
+          <p>Minimal effort, fast, and satisfying single-pot wonders.</p>
+        </div>
+
+        <div class="mood-card glass-panel energetic" onclick="selectMood('Energetic')">
+          <div class="mood-glow"></div>
+          <div class="mood-emoji">⚡</div>
+          <h2>Energetic</h2>
+          <p>Protein-packed, refreshing fuel to keep you soaring.</p>
+        </div>
+
+        <div class="mood-card glass-panel devastated" onclick="selectMood('Devastated')">
+          <div class="mood-glow"></div>
+          <div class="mood-emoji">💔</div>
+          <h2>Devastated</h2>
+          <p>Deep savory indulgences, rich cheeses, and chocolate treats.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RECIPE DETAIL -->
+    <section id="recipe-section" class="view-section hidden">
+      <!-- Back Link -->
+      <div class="navigation-bar">
+        <button onclick="goBackToMoods()" class="btn btn-text">
+          <span class="arrow">←</span> Back to Mood Selection
+        </button>
+        <div class="mood-indicator-pill" id="recipe-mood-badge">
+          <span id="recipe-mood-emoji">😊</span> <span id="recipe-mood-name">Happy</span>
+        </div>
+      </div>
+
+      <div class="recipe-container">
+        <!-- Recipe Main Card -->
+        <div class="recipe-card glass-panel">
+          <div class="recipe-header-banner" id="recipe-banner">
+            <div class="recipe-badge" id="recipe-time-badge">
+              ⏱️ <span id="recipe-prep-time">25 mins</span>
+            </div>
+          </div>
+          
+          <div class="recipe-content">
+            <h2 id="recipe-title" class="recipe-title">Recipe Title</h2>
+            <p id="recipe-description" class="recipe-desc">This is the recipe description that fits the mood perfectly.</p>
+
+            <div class="recipe-details-tabs">
+              <button class="recipe-tab active" id="tab-ingredients" onclick="switchRecipeTab('ingredients')">Ingredients</button>
+              <button class="recipe-tab" id="tab-instructions" onclick="switchRecipeTab('instructions')">Instructions</button>
+            </div>
+
+            <!-- Ingredients Tab Content -->
+            <div id="recipe-ingredients-content" class="recipe-tab-content">
+              <ul class="ingredients-list" id="ingredients-list-ul">
+                <!-- Dynamic items -->
+              </ul>
+            </div>
+
+            <!-- Instructions Tab Content -->
+            <div id="recipe-instructions-content" class="recipe-tab-content hidden">
+              <ol class="instructions-steps" id="instructions-steps-ol">
+                <!-- Dynamic steps -->
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipe Control Actions -->
+        <div class="recipe-controls">
+          <button class="btn btn-primary btn-large btn-glow" id="suggest-another-btn" onclick="suggestAnotherRecipe()">
+            <span>✨ Get Another Recipe</span>
+          </button>
+          <button class="btn btn-secondary btn-large" onclick="goBackToMoods()">
+            <span>Change Mood</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>&copy; 2026 MoodBite. Crafted with care for premium dining experiences.</p>
+  </footer>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
